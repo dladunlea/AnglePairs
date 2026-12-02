@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Angle Pairs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@600&display=swap">
+<style>
+:root{
+  --bg:#e8eeec; --paper:#f8fbfa; --ink:#1b2b2a; --muted:#566a68; --rule:#cbd8d5;
+  --accent:#1f6b66; --accent-soft:#d6e9e6; --brass:#a87a1f; --brass-soft:#f4e7c6;
+  --good:#2e7d4f; --good-soft:#dcefe3; --bad:#b33a3a; --bad-soft:#f6dede;
+  --c-corr:#2563eb; --c-ai:#ea580c; --c-ae:#9333ea; --c-ss:#16a34a;
+  --f-display:"Young Serif",Georgia,serif; --f-body:"Atkinson Hyperlegible",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#121a19; --paper:#1a2524; --ink:#e2ecea; --muted:#97aba8; --rule:#2c3b39;
+  --accent:#6cc4bb; --accent-soft:#1f3a37; --brass:#e0b45a; --brass-soft:#3a2f17;
+  --good:#6fcf97; --good-soft:#18352a; --bad:#ef7b7b; --bad-soft:#3d1f1f;
+  --c-corr:#60a5fa; --c-ai:#fb923c; --c-ae:#c084fc; --c-ss:#4ade80; color-scheme:dark}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5;padding:18px max(14px,env(safe-area-inset-left,0px)) 40px}
+.wrap{max-width:820px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 20px}
+h1{font-family:var(--f-display);font-weight:400;font-size:clamp(1.5rem,4vw,2.1rem);margin:0;line-height:1.1}
+.sub{margin:4px 0 0;color:var(--muted);font-size:.9rem}
+.tabs{display:flex;gap:4px;background:var(--paper);border:1px solid var(--rule);border-radius:10px;padding:4px}
+.tabs button{font:700 .95rem var(--f-body);border:0;background:none;color:var(--muted);padding:8px 14px;border-radius:7px;cursor:pointer}
+.tabs button.on{background:var(--accent);color:var(--paper)}
+.panel{background:var(--paper);border:1px solid var(--rule);border-radius:10px;padding:clamp(14px,3vw,26px);display:flex;flex-direction:column;gap:14px}
+.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media (max-width:620px){.chips{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.chip{font:700 .95rem var(--f-body);text-align:left;padding:10px 12px;border-radius:9px;border:2px solid var(--cc);background:var(--paper);color:var(--ink);cursor:pointer;display:flex;align-items:center;gap:8px;min-height:48px}
+.chip i{flex:none;width:14px;height:14px;border-radius:50%;background:var(--cc)}
+.chip.on{background:color-mix(in srgb,var(--cc) 18%,var(--paper))}
+.chip:disabled{cursor:default}
+.chip.cs{justify-content:center;flex-direction:column;gap:0;text-align:center;font-size:1.1rem;min-height:64px}
+.chip.cs span{font-weight:400;font-size:.85rem;color:var(--muted)}
+#pChips:has(.cs){grid-template-columns:repeat(2,minmax(0,1fr))}
+.chip.no{animation:shake .35s;border-color:var(--bad);background:var(--bad-soft)}
+.chip:focus-visible,.tabs button:focus-visible,.btn:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.stage svg{width:100%;height:auto;display:block;background:var(--paper);border:1px solid var(--rule);border-radius:10px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.band{fill:var(--accent-soft);opacity:.55}
+.zone{font:700 11px var(--f-body);letter-spacing:.08em;text-transform:uppercase;fill:var(--accent);opacity:.8}
+.ln{stroke:var(--ink);stroke-width:2.2;fill:none}
+.pm{stroke:var(--accent);stroke-width:2.2;fill:none}
+.ah{fill:var(--ink)}
+.w{fill:transparent;stroke:none;transition:fill .2s}
+.w.out{fill:var(--brass-soft);stroke:var(--brass);stroke-width:3}
+.w.bad{fill:var(--bad-soft);stroke:var(--bad);stroke-width:3}
+.hit{fill:transparent;cursor:pointer}
+.hit:hover+.hov{opacity:1}
+.hov{fill:var(--ink);opacity:0;pointer-events:none;fill-opacity:.07}
+.num{font:700 15px var(--f-mono);fill:var(--muted);pointer-events:none}
+.num.on{fill:var(--ink)}
+.nm{font:italic 700 16px var(--f-body);fill:var(--accent)}
+.link{fill:none;stroke-width:4.5;stroke-linecap:round;opacity:.9}
+.link.draw{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:draw .45s ease-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.end{stroke:none}
+.info{min-height:3.2em;border-radius:8px;padding:10px 14px;background:var(--bg);font-size:.98rem}
+.info b.cc{color:var(--cc)}
+.info b.hd{display:block;font-size:1.1rem;margin-bottom:4px}
+.pairnav{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:8px}
+.pb{font:700 .95rem var(--f-body);padding:9px 16px;border-radius:8px;border:2px solid var(--cc);background:var(--paper);color:var(--ink);cursor:pointer;min-height:44px}
+.pb:hover{background:color-mix(in srgb,var(--cc) 10%,var(--paper))}
+.pb.on{background:var(--cc);color:#fff}
+.why-b{border-color:var(--brass);margin-left:auto}
+.why-b.on{background:var(--brass);color:#fff}
+.why{margin-top:10px;padding:10px 14px;border-left:4px solid var(--brass);background:var(--brass-soft);border-radius:6px;font-size:.98rem}
+.pb:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.info ul{margin:6px 0 0;padding-left:1.2rem;display:grid;gap:3px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.row label{display:flex;align-items:center;gap:8px;font-weight:700;font-size:.9rem}
+.row input[type=range]{width:min(260px,60vw);accent-color:var(--accent)}
+.hint{color:var(--muted);font-size:.9rem;margin:0}
+.btn{font:700 1rem var(--f-body);padding:12px 22px;border-radius:9px;border:2px solid var(--accent);background:var(--accent);color:var(--paper);cursor:pointer}
+.btn.ghost{background:none;color:var(--accent)}
+.hud{display:grid;grid-template-columns:1fr auto auto;gap:14px;align-items:center}
+.bar{height:10px;border-radius:5px;background:var(--rule);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);width:100%}
+.bar.low i{background:var(--bad)}
+.stat{font:600 1rem var(--f-mono);white-space:nowrap}
+.stat small{font:700 .7rem var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:4px}
+.prompt{font-size:1.1rem;font-weight:700;margin:0;min-height:1.6em}
+.prompt .cc{color:var(--cc)}
+.fb{margin:0;padding:8px 12px;border-radius:8px;min-height:2.6em;font-size:.98rem}
+.fb.good{background:var(--good-soft)}
+.fb.bad{background:var(--bad-soft)}
+.fb:empty{background:none}
+.big{font-family:var(--f-display);font-size:clamp(2.2rem,8vw,3.4rem);line-height:1;margin:0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.cards div{border:1px solid var(--rule);border-radius:8px;padding:10px 12px;background:var(--bg)}
+.cards .v{font:600 1.4rem var(--f-mono);display:block}
+.cards .l{font-size:.8rem;color:var(--muted)}
+.words{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media (max-width:620px){.words{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.words li{border:1px solid var(--rule);border-radius:8px;padding:6px 10px;font-size:.85rem;background:var(--bg)}
+.words b{display:block;font-size:.95rem}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:0;padding:0;list-style:none}
+.legend li{border-left:5px solid var(--cc);padding:6px 10px;background:var(--bg);border-radius:6px;font-size:.88rem}
+.legend b{display:block;color:var(--cc)}
+@media (prefers-reduced-motion:reduce){.link.draw{animation:none;stroke-dashoffset:0}.chip.cs{justify-content:center;flex-direction:column;gap:0;text-align:center;font-size:1.1rem;min-height:64px}
+.chip.cs span{font-weight:400;font-size:.85rem;color:var(--muted)}
+#pChips:has(.cs){grid-template-columns:repeat(2,minmax(0,1fr))}
+.chip.no{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div><h1>Angle Pairs</h1><p class="sub">…when parallel lines are cut by a transversal</p></div>
+    <nav class="tabs" aria-label="Mode"><button type="button" class="on" data-tab="explore">Explore</button><button type="button" data-tab="play1">Challenge 1</button><button type="button" data-tab="play2">Challenge 2</button></nav>
+  </header>
+
+  <!-- ===== Explore ===== -->
+  <section class="panel" id="explore">
+    <ul class="words"><li><b>Alternate</b>opposite sides of the transversal</li><li><b>Same-side</b>same side of the transversal</li><li><b>Interior</b>inside the parallel lines</li><li><b>Exterior</b>outside the parallel lines</li></ul>
+    <div class="chips" id="exChips"></div>
+    <div class="info" id="exInfo"></div>
+    <div class="stage" id="exStage"></div>
+    <div class="row">
+      <label for="tilt">Tilt the transversal <input type="range" id="tilt" min="35" max="145" value="62"></label>
+      <label><input type="checkbox" id="deg"> Show degrees</label>
+    </div>
+    <p class="hint">Tap a color, then tap Pair 1, Pair 2… to light up each pair. Or tap any angle to see all of its connections.</p>
+  </section>
+
+  <!-- ===== Play ===== -->
+  <section class="panel" id="play" hidden>
+    <div id="pStart">
+      <div id="intro1">
+      <h2 class="big" style="font-size:clamp(1.6rem,5vw,2.2rem)">Challenge 1: Name the pair</h2>
+      <p style="margin:10px 0">60 seconds. Two kinds of questions, mixed together:</p>
+      <ul style="margin:0 0 12px;padding-left:1.2rem;display:grid;gap:4px">
+        <li><b>Name it:</b> two angles are highlighted. Tap the color that connects them.</li>
+        <li><b>Find it:</b> one angle is highlighted. Tap the angle it connects to.</li>
+      </ul>
+      <ul class="words"><li><b>Alternate</b>opposite sides of the transversal</li><li><b>Same-side</b>same side of the transversal</li><li><b>Interior</b>inside the parallel lines</li><li><b>Exterior</b>outside the parallel lines</li></ul>
+      <p class="hint" style="margin:12px 0">The picture changes every question. A wrong answer shows you the right connection.</p>
+      </div>
+      <div id="intro2" hidden>
+      <h2 class="big" style="font-size:clamp(1.6rem,5vw,2.2rem)">Challenge 2: Congruent or supplementary?</h2>
+      <p style="margin:10px 0">60 seconds. Two angles are highlighted. Decide if they are <b>congruent</b> (equal) or <b>supplementary</b> (add to 180°).</p>
+      <ul class="legend" id="legend"></ul>
+      <p class="hint" style="margin:12px 0">After each answer, the pair fills in with its color and shows its measures.</p>
+      </div>
+      <div class="row"><button class="btn" type="button" id="go">Start</button><span class="stat" id="bestTxt"></span></div>
+    </div>
+    <div id="pGame" hidden>
+      <div class="hud"><div class="bar" id="bar"><i></i></div><span class="stat"><small>Score</small><span id="score">0</span></span><span class="stat"><small>Streak</small><span id="streak">0</span></span></div>
+      <p class="prompt" id="prompt"></p>
+      <div class="stage" id="pStage"></div>
+      <div class="chips" id="pChips"></div>
+      <p class="fb" id="pFb" role="status"></p>
+    </div>
+    <div id="pEnd" hidden>
+      <p class="hint" style="margin:0">Time!</p>
+      <p class="big" id="endScore"></p>
+      <p id="endMsg" style="margin:6px 0 12px"></p>
+      <div class="cards" id="endCards"></div>
+      <div class="row" style="margin-top:14px"><button class="btn" type="button" id="again">Try again</button><button class="btn ghost" type="button" id="toExplore">Back to Explore</button></div>
+    </div>
+  </section>
+</div>
+
+<script>
+/* ---------- the four connections ---------- */
+const CATS={
+  corr:{name:'Corresponding',rule:'In the same position at each intersection.',meas:'congruent',pairs:[[1,5],[2,6],[3,7],[4,8]]},
+  ai:{name:'Alternate interior',rule:'<b>Alternate</b> = opposite sides of the transversal. <b>Interior</b> = inside the parallel lines.',meas:'congruent',pairs:[[3,6],[4,5]]},
+  ae:{name:'Alternate exterior',rule:'<b>Alternate</b> = opposite sides of the transversal. <b>Exterior</b> = outside the parallel lines.',meas:'congruent',pairs:[[1,8],[2,7]]},
+  ss:{name:'Same-side',rule:'<b>Same-side</b> = on the same side of the transversal. Both inside the parallel lines is <b>same-side interior</b>; both outside is <b>same-side exterior</b>.',meas:'supplementary (add to 180°)',pairs:[[3,5],[4,6],[1,7],[2,8]]}
+};
+const KEYS=Object.keys(CATS);
+const col=k=>`var(--c-${k})`;
+const ssKind=([a,b])=>[3,4,5,6].includes(a)?'same-side interior':'same-side exterior';
+const kindName=(k,p)=>k==='ss'?ssKind(p):CATS[k].name.toLowerCase();
+function findCat(a,b){for(const k of KEYS) for(const p of CATS[k].pairs) if((p[0]===a&&p[1]===b)||(p[0]===b&&p[1]===a)) return [k,p]; return [null,null]}
+function partner(n,k){const p=CATS[k].pairs.find(p=>p.includes(n)); return p?(p[0]===n?p[1]:p[0]):null}
+
+/* ---------- geometry ---------- */
+const D2R=Math.PI/180, f1=n=>Math.round(n*10)/10;
+const P=(v,deg,d)=>[v[0]+d*Math.cos(deg*D2R), v[1]-d*Math.sin(deg*D2R)];
+const POS=['TL','TR','BL','BR'];
+function range(n,phi){return {TL:[phi,180],TR:[0,phi],BL:[180,180+phi],BR:[180+phi,360]}[POS[(n-1)%4]]}
+function geo(phi){const dx=55/Math.tan(phi*D2R);return {T:[200+dx,100],B:[200-dx,210],phi}}
+const vtx=(g,n)=>n<=4?g.T:g.B;
+function wedgePath(v,a1,a2,r){const p1=P(v,a1,r),p2=P(v,a2,r),big=(a2-a1)>180?1:0;return `M${f1(v[0])} ${f1(v[1])}L${f1(p1[0])} ${f1(p1[1])}A${r} ${r} 0 ${big} 0 ${f1(p2[0])} ${f1(p2[1])}Z`}
+function labPt(g,n,d){const [a1,a2]=range(n,g.phi);return P(vtx(g,n),(a1+a2)/2,d||((a2-a1)<70?44:36))}
+function measure(g,n){const [a1,a2]=range(n,g.phi);return Math.round(a2-a1)}
+
+let SVGN=0;
+/* state: {phi, nums, deg, fills:{n:color}, outline:[n], bad:[n], links:[{a,b,k}], animate} */
+function svg(st){
+  const g=geo(st.phi), mid='ah'+(++SVGN); let h=`<defs><marker id="${mid}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>`;
+  h+=`<rect class="band" x="0" y="100" width="400" height="110"/><text class="zone" x="10" y="160">interior</text><text class="zone" x="10" y="84">exterior</text><text class="zone" x="10" y="236">exterior</text>`;
+  for(let n=1;n<=8;n++){const [a1,a2]=range(n,g.phi), v=vtx(g,n);
+    const fc=st.fills&&st.fills[n];
+    const cls='w'+((st.outline||[]).includes(n)?' out':'')+((st.bad||[]).includes(n)?' bad':'');
+    h+=`<path class="${cls}" d="${wedgePath(v,a1,a2,30)}" ${fc?`style="fill:${fc};fill-opacity:.45;stroke:${fc};stroke-width:3"`:''}/>`}
+  h+=`<line class="ln" x1="14" y1="100" x2="386" y2="100" marker-start="url(#${mid})" marker-end="url(#${mid})"/><line class="ln" x1="14" y1="210" x2="386" y2="210" marker-start="url(#${mid})" marker-end="url(#${mid})"/>`;
+  h+=`<path class="pm" d="M60 94L68 100L60 106"/><path class="pm" d="M60 204L68 210L60 216"/>`;
+  const e1=P(g.B,180+g.phi,70), e2=P(g.T,g.phi,70);
+  h+=`<line class="ln" x1="${f1(e1[0])}" y1="${f1(e1[1])}" x2="${f1(e2[0])}" y2="${f1(e2[1])}" marker-start="url(#${mid})" marker-end="url(#${mid})"/>`;
+  h+=`<text class="nm" x="392" y="96" text-anchor="end" dy="-6">l</text><text class="nm" x="392" y="206" text-anchor="end" dy="-6">m</text><text class="nm" x="${f1(e2[0]+(g.phi<90?12:-12))}" y="${f1(e2[1]+6)}" text-anchor="middle">t</text>`;
+  if(false) (st.links||[]).forEach((L,i)=>{
+    const p=labPt(g,L.a,17), q=labPt(g,L.b,17), mx=(p[0]+q[0])/2, my=(p[1]+q[1])/2, dx=q[0]-p[0], dy=q[1]-p[1], len=Math.hypot(dx,dy)||1;
+    const bend=(L.bend??(i%2?1:-1))*Math.min(60,len*.35), cx=mx-dy/len*bend, cy=my+dx/len*bend;
+    const approx=Math.round(len*1.25+20);
+    h+=`<path class="link${st.animate?' draw':''}" style="stroke:${col(L.k)};--len:${approx}" d="M${f1(p[0])} ${f1(p[1])}Q${f1(cx)} ${f1(cy)} ${f1(q[0])} ${f1(q[1])}"/>`;
+    h+=`<circle class="end" cx="${f1(p[0])}" cy="${f1(p[1])}" r="5" style="fill:${col(L.k)}"/><circle class="end" cx="${f1(q[0])}" cy="${f1(q[1])}" r="5" style="fill:${col(L.k)}"/>`;
+  });
+  for(let n=1;n<=8;n++){const [a1,a2]=range(n,g.phi), v=vtx(g,n);
+    h+=`<path class="hit" data-n="${n}" d="${wedgePath(v,a1,a2,52)}"><title>Angle ${n}</title></path><path class="hov" d="${wedgePath(v,a1,a2,30)}"/>`}
+  if(st.degFor) st.degFor.forEach(n=>{const p=labPt(g,n); h+=`<text class="num on" x="${f1(p[0])}" y="${f1(p[1]+5)}" text-anchor="middle">${measure(g,n)}°</text>`});
+  if(st.nums||st.deg) for(let n=1;n<=8;n++){const p=labPt(g,n); const on=(st.outline||[]).includes(n)||(st.fills&&st.fills[n]);
+    h+=`<text class="num${on?' on':''}" x="${f1(p[0])}" y="${f1(p[1]+5)}" text-anchor="middle">${st.deg?measure(g,n)+'°':n}</text>`}
+  return `<svg viewBox="0 0 400 310" role="img" aria-label="Two parallel lines l and m cut by transversal t, forming eight angles">${h}</svg>`;
+}
+const chipHTML=(k,extra='')=>`<button type="button" class="chip" style="--cc:${col(k)}" data-k="${k}" ${extra}><i></i>${CATS[k].name}</button>`;
+
+/* ---------- Why? : every pair traced back to corresponding angles ---------- */
+function whyText(k,[a,b],g,st){
+  const d=n=>measure(g,n)+'°';
+  if(k==='corr') return `The transversal crosses both parallel lines at the same tilt, so the angles in the same position match: ∠${a} = ∠${b} = ${d(a)}.`;
+  const c=a+4; st.outline=[c];   /* bridge: the angle at the bottom in the same position as a */
+  if(k==='ss') return `∠${a} = ∠${c} = ${d(a)} because they’re corresponding. ∠${c} and ∠${b} make a linear pair, so ${d(c)} + ${d(b)} = 180°. That means ∠${a} + ∠${b} = 180°.`;
+  return `∠${a} = ∠${c} = ${d(a)} because they’re corresponding. ∠${c} and ∠${b} are vertical angles, so ∠${b} = ${d(b)} too. That means ∠${a} = ∠${b}.`;
+}
+/* ---------- Explore ---------- */
+const ex={phi:62,cat:'corr',ang:null,pi:0,all:false};
+function renderExplore(){
+  document.querySelectorAll('#exChips .chip').forEach(c=>c.classList.toggle('on',c.dataset.k===ex.cat));
+  const deg=$('deg').checked, st={phi:ex.phi,nums:true,deg,fills:{},links:[],outline:[],animate:ex.anim};
+  let info='';
+  if(ex.cat){const C=CATS[ex.cat];
+    const show=ex.all?C.pairs:[C.pairs[ex.pi%C.pairs.length]];
+    show.forEach((p,i)=>{st.fills[p[0]]=col(ex.cat);st.fills[p[1]]=col(ex.cat);st.links.push({a:p[0],b:p[1],k:ex.cat,bend:i%2?1:-1})});
+        info=`<div style="--cc:${col(ex.cat)}"><b class="cc hd">${C.name} angles are ${C.meas.split(" ")[0].toUpperCase()}</b>${C.rule}
+      <div class="pairnav">${C.pairs.map((p,k)=>`<button type="button" class="pb${!ex.all&&ex.pi===k?' on':''}" data-p="${k}">Pair ${k+1}</button>`).join('')}<button type="button" class="pb why-b${ex.why?' on':''}" data-why="1" aria-expanded="${!!ex.why}">Why?</button></div>${ex.why?`<div class="why">${whyText(ex.cat,C.pairs[ex.pi],geo(ex.phi),st)}</div>`:''}</div>`;
+  } else if(ex.ang){const n=ex.ang; st.outline=[n]; const items=[];
+    KEYS.forEach((k,i)=>{const m=partner(n,k); if(m){st.fills[m]=col(k); st.links.push({a:n,b:m,k,bend:i%2?1:-1}); items.push(`<li><b class="cc" style="--cc:${col(k)}">${k==='ss'?cap(ssKind([n,m])):CATS[k].name}</b> with ∠${m}: ${CATS[k].meas}</li>`)}});
+    info=`<b>∠${n}</b> connects to:<ul>${items.join('')}</ul>`;
+  }
+  $('exStage').innerHTML=svg(st); $('exInfo').innerHTML=info; ex.anim=false;
+}
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+
+/* ---------- Play ---------- */
+const LEN=60000; let G=null, MODE=1;
+const bestKey=()=>MODE===1?'angle-pairs-best':'angle-pairs-best-2';
+function best(){try{return +localStorage.getItem(bestKey())||0}catch(e){return 0}}
+function setBest(v){try{localStorage.setItem(bestKey(),String(v))}catch(e){}}
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+function newQ(){
+  const phi=Math.random()<.5?40+Math.floor(Math.random()*31):110+Math.floor(Math.random()*31);
+  const k=MODE===2?(Math.random()<.5?'ss':rnd(['corr','ai','ae'])):rnd(KEYS), p=rnd(CATS[k].pairs), type=MODE===2?'cs':Math.random()<.5?'name':'find';
+  let q;
+  if(type==='name'||type==='cs'){const sw=Math.random()<.5; q={type,phi,k,a:sw?p[1]:p[0],b:sw?p[0]:p[1]}}
+  else {const giv=rnd(p); q={type,phi,k,a:giv,b:giv===p[0]?p[1]:p[0]}}
+  if(G.last&&G.last.a===q.a&&G.last.b===q.b&&G.last.type===q.type) return newQ();
+  G.q=q; G.last=q; G.lock=false; G.state={phi,outline:q.type==='find'?[q.a]:[q.a,q.b],fills:{},links:[]};
+  $('pFb').textContent=''; $('pFb').className='fb';
+  if(q.type==='cs'){
+    $('prompt').innerHTML='Are the highlighted angles congruent or supplementary?';
+    $('pChips').innerHTML=`<button type="button" class="chip cs" style="--cc:var(--accent)" data-cs="c">Congruent<span>equal</span></button><button type="button" class="chip cs" style="--cc:var(--accent)" data-cs="s">Supplementary<span>add to 180°</span></button>`; $('pChips').hidden=false;
+  } else if(q.type==='name'){
+    $('prompt').innerHTML='Name it: how are the two highlighted angles connected?';
+    $('pChips').innerHTML=KEYS.map(k=>chipHTML(k)).join(''); $('pChips').hidden=false;
+  } else {
+    $('prompt').innerHTML=`Find it: tap the angle that is <span class="cc" style="--cc:${col(k)}">${kindName(k,[q.a,q.b])}</span> with the highlighted angle.`;
+    $('pChips').hidden=true;
+  }
+  drawPlay();
+}
+function drawPlay(){$('pStage').innerHTML=svg(G.state)}
+function reveal(q,animate){G.state.fills={[q.a]:col(q.k),[q.b]:col(q.k)}; G.state.links=[{a:q.a,b:q.b,k:q.k,bend:-1}]; G.state.animate=animate}
+function answer(ok,why){
+  const q=G.q; G.lock=true; G.total++;
+  const word=q.k==='ss'?'supplementary':'congruent', nm=`<b style="color:${col(q.k)}">${kindName(q.k,[q.a,q.b])}</b>`;
+  if(ok){G.score++;G.streak++;G.maxStreak=Math.max(G.maxStreak,G.streak);
+    $('pFb').className='fb good'; $('pFb').innerHTML=q.type==='cs'?`✓ These are ${nm} angles, so they’re ${word}.`:`✓ ${cap(kindName(q.k,[q.a,q.b]))}: ${CATS[q.k].meas}.`}
+  else if(q.type==='cs'){G.streak=0; $('pFb').className='fb bad'; $('pFb').innerHTML=`✗ These are ${nm} angles, so they’re <b>${word}</b>. ${q.k==='ss'?'Same-side angles add to 180°.':'Corresponding and alternate angles are equal.'}`}
+  else {G.streak=0; $('pFb').className='fb bad'; const nm=`<b style="color:${col(q.k)}">${kindName(q.k,[q.a,q.b])}</b>`;
+    $('pFb').innerHTML=q.type==='find'?`✗ ${why} The ${nm} angle is filled in now. ${CATS[q.k].rule}`:`✗ ${why} These are ${nm}. ${CATS[q.k].rule}`}
+  reveal(q,true); G.state.outline=[]; if(q.type==='cs') G.state.degFor=[q.a,q.b]; drawPlay();
+  $('score').textContent=G.score; $('streak').textContent=G.streak;
+  setTimeout(()=>{if(G&&G.running) newQ()},q.type==='cs'?(ok?1100:2400):(ok?700:2200));
+}
+function start(){
+  G={running:true,score:0,streak:0,maxStreak:0,total:0,t0:performance.now(),last:null};
+  $('pStart').hidden=true; $('pEnd').hidden=true; $('pGame').hidden=false;
+  $('score').textContent='0'; $('streak').textContent='0';
+  newQ(); tick();
+}
+function tick(){
+  if(!G||!G.running) return;
+  const left=Math.max(0,LEN-(performance.now()-G.t0));
+  $('bar').firstElementChild.style.width=(left/LEN*100)+'%'; $('bar').classList.toggle('low',left<10000);
+  if(left<=0) return end();
+  requestAnimationFrame(tick);
+}
+function end(){
+  G.running=false; const b=best(), nb=G.score>b; if(nb) setBest(G.score);
+  $('pGame').hidden=true; $('pEnd').hidden=false;
+  $('endScore').textContent=`${G.score} right`;
+  $('endMsg').textContent=nb&&G.score>0?'New best score on this device!':`Best on this device: ${Math.max(b,G.score)}`;
+  const acc=G.total?Math.round(G.score/G.total*100):0;
+  $('endCards').innerHTML=`<div><span class="v">${G.total}</span><span class="l">Questions answered</span></div><div><span class="v">${acc}%</span><span class="l">Accuracy</span></div><div><span class="v">${G.maxStreak}</span><span class="l">Longest streak</span></div>`;
+}
+function showStart(){if(G) G.running=false; $('pStart').hidden=false; $('pGame').hidden=true; $('pEnd').hidden=true; const b=best(); $('bestTxt').textContent=b?`Best: ${b}`:''}
+
+/* ---------- wiring ---------- */
+function $(id){return document.getElementById(id)}
+$('exChips').innerHTML=KEYS.map(k=>chipHTML(k)).join('');
+$('legend').innerHTML=KEYS.map(k=>`<li style="--cc:${col(k)}"><b>${CATS[k].name}</b>${CATS[k].meas[0].toUpperCase()+CATS[k].meas.slice(1)}</li>`).join('');
+$('exChips').addEventListener('click',e=>{const c=e.target.closest('.chip'); if(!c) return; ex.pi=0; ex.all=false; ex.why=false; ex.cat=c.dataset.k; ex.ang=null; ex.anim=true; renderExplore()});
+$('exStage').addEventListener('click',e=>{const h=e.target.closest('.hit'); if(!h) return; ex.ang=+h.dataset.n; ex.cat=null; ex.anim=true; renderExplore()});
+$('tilt').addEventListener('input',e=>{let v=+e.target.value; if(Math.abs(v-90)<6) v=v<90?84:96; ex.phi=v; renderExplore()});
+$('deg').addEventListener('change',renderExplore);
+$('exInfo').addEventListener('click',e=>{const b=e.target.closest('.pb'); if(!b) return; if(b.dataset.why){ex.why=!ex.why; return renderExplore()} ex.all=false; ex.pi=+b.dataset.p; renderExplore()});
+$('pChips').addEventListener('click',e=>{const c=e.target.closest('.chip'); if(!c||!G||G.lock) return;
+  if(G.q.type==='cs'){const ok=(c.dataset.cs==='s')===(G.q.k==='ss'); if(!ok) c.classList.add('no'); return answer(ok)}
+  if(G.q.type!=='name') return;
+  const k=c.dataset.k, q=G.q;
+  if(k===q.k) answer(true); else {c.classList.add('no'); answer(false,`Not ${CATS[k].name.toLowerCase()}.`)}});
+$('pStage').addEventListener('click',e=>{const h=e.target.closest('.hit'); if(!h||!G||G.lock||G.q.type!=='find') return;
+  const n=+h.dataset.n, q=G.q; if(n===q.a) return;
+  if(n===q.b) answer(true);
+  else {const [k2,p2]=findCat(q.a,n); G.state.bad=[n];
+    answer(false,k2?`That one is ${kindName(k2,p2)}.`:`That angle isn’t ${kindName(q.k,[q.a,q.b])} with the highlighted one.`); setTimeout(()=>{if(G) G.state.bad=[]},600)}});
+$('go').addEventListener('click',start); $('again').addEventListener('click',start);
+$('toExplore').addEventListener('click',()=>tab('explore'));
+function tab(t){document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+  const play=t.startsWith('play'); $('explore').hidden=play; $('play').hidden=!play;
+  if(play){if(G) G.running=false; MODE=t==='play2'?2:1; $('intro1').hidden=MODE!==1; $('intro2').hidden=MODE!==2; showStart(); return} else {if(G) G.running=false; renderExplore()}}
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]'); if(b) tab(b.dataset.tab)});
+renderExplore();
+</script>
+</body>
+</html>
